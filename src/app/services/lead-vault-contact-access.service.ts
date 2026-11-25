@@ -26,6 +26,17 @@ export class LeadVaultContactAccessService {
 
   constructor ( private authService: LeadVaultAuthService ) { }
 
+  /** Raw fetch skips leadVaultAuthInterceptor, so send the ID token here (the backend's own-workspace guard verifies it). */
+  private async idTokenHeader (): Promise<Record<string, string>> {
+    try {
+      await this.authService.whenReady();
+      const token = await this.authService.getIdToken();
+      return token ? { Authorization: `Bearer ${token}` } : {};
+    } catch {
+      return {};
+    }
+  }
+
   async getAccessState (): Promise<ContactAccessState> {
     const user = await new Promise<any>( ( resolve ) => {
       const sub = this.authService.getUser().subscribe( ( u ) => {
@@ -76,6 +87,7 @@ export class LeadVaultContactAccessService {
           'x-tenant-id': tenantId,
           'x-user-id': userId,
           ...( userEmail ? { 'x-user-email': userEmail } : {} ),
+          ...( await this.idTokenHeader() ),
         },
         body: JSON.stringify( { tenantId } ),
       } );

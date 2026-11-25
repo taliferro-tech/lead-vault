@@ -16,6 +16,17 @@ export class LeadVaultContactPackService {
 
   constructor ( private readonly authService: LeadVaultAuthService ) { }
 
+  /** Raw fetch skips leadVaultAuthInterceptor, so send the ID token here (the backend's own-workspace guard verifies it). */
+  private async idTokenHeader (): Promise<Record<string, string>> {
+    try {
+      await this.authService.whenReady();
+      const token = await this.authService.getIdToken();
+      return token ? { Authorization: `Bearer ${token}` } : {};
+    } catch {
+      return {};
+    }
+  }
+
   isContactLimitError ( error: any ): boolean {
     const message = String( error?.message || error?.error?.message || '' ).trim();
     return message === this.limitErrorMessage;
@@ -33,6 +44,7 @@ export class LeadVaultContactPackService {
         'Content-Type': 'application/json',
         'x-tenant-id': tenantId,
         'x-user-id': tenantId,
+        ...( await this.idTokenHeader() ),
       },
       body: JSON.stringify( { tenantId } ),
     } );
