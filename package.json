@@ -8,7 +8,7 @@
     "bump-version": "node scripts/bump-version.js",
     "prestart": "npm run generate-version",
     "start": "ng serve",
-    "prebuild": "npm run bump-version && npm run generate-version",
+    "prebuild": "node scripts/stamp-commit.mjs && npm run bump-version && npm run generate-version",
     "build": "ng build",
     "postbuild": "cp dist/lead-vault/browser/index.csr.html dist/lead-vault/browser/index.html",
     "watch": "ng build --watch --configuration development",
